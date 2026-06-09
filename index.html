@@ -1,0 +1,2991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClearCad - Additional Dumps Quiz</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #333;
+            color: #fff;
+        }
+        .maincontainer {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #444;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+        .menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .menu li {
+            margin-bottom: 10px;
+        }
+        .menu li a {
+            display: block;
+            padding: 15px;
+            border-radius: 5px;
+            background-color: #007BFF;
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+        .menu li a:hover {
+            background-color: #0056b3;
+        }
+        
+        .container, .result {
+            display:none;
+            max-width: 600px;
+            margin: 0 auto;
+            background: #444;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+        .question {
+            margin-bottom: 20px;
+        }
+        .options {
+            list-style: none;
+            padding: 0;
+        }
+        .options li {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            padding:10px;
+        }
+        .options li label {
+            margin-left: 10px;
+            cursor: pointer;
+        }
+        .options li input[type="checkbox"],
+        .options li input[type="radio"] {
+            margin: 0;
+        }
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        .buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            background-color: #007BFF;
+            color: white;
+            cursor: pointer;
+        }
+        .buttons button:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+        }
+        @media (max-width: 600px) {
+            .buttons {
+                flex-direction: column;
+            }
+            .buttons button {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+        .correct {
+            border-radius: 7px;
+            animation: fade 0.5s ease-in;
+            background-color: #50C878; /* Lighten green */
+        }
+        @keyframes fade {
+            0% {
+                opacity: 100;
+            }
+            100% {
+                opacity: 0;
+            }
+        }
+        .wrong {
+            border-radius: 7px;
+            animation: fade 0.5s ease-in;
+            background-color: #dc3545;
+        }
+        .status {
+            background-color: #555;
+            color: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .centered-link {
+            display: block;
+            line-height: 50px;
+            margin: 5px auto;
+            color: lightgreen;
+            text-align: center;
+            text-decoration: none;        
+        }
+    </style>
+</head>
+<body>
+    <div class="maincontainer">
+        <h1 style="text-align: center;">CAD Additional Dumps Quiz</h1>
+        <ul class="menu">
+            <li onclick="setQ(10)"><a>Random 10Q</a></li>
+            <li onclick="setQ(25)"><a>Random 25Q</a></li>
+            <li onclick="setQ(50)"><a>Random 50Q</a></li>
+            <li onclick="setQ(97)"><a>Random 97Q</a></li>
+            <li onclick="startSequential()"><a>97Q in Sequence</a></li>
+            
+        </ul>
+        <div>
+            <label>
+                <input type="checkbox" id="jumbleOptions" checked>
+                Jumble options
+            </label>
+        </div>
+    </div>
+    <div class="container">
+        <div class="status" id="status">
+            Question <span id="currentQuestion">1</span> of <span id="totalQuestions">4</span> | Score: <span id="score">0</span>
+        </div>
+        <div id="quiz-container">
+            <!-- Question and options will be inserted here -->
+        </div>
+        <div class="buttons">
+            <button id="prevBtn" onclick="prevQuestion()" disabled>Previous</button>
+            <button id="nextBtn" onclick="checkAnswer()" disabled>Next</button>
+        </div>
+    </div>
+    <div class="result">
+        <h2>Your Score: <span class="score">0</span></h2>
+        <button onclick="backToMenu()">Back to Main Menu</button>
+    </div>
+    <script>
+        function setQ(n) {
+            let randomArray = createRandomArray(n, quizData.length);
+            selectedQuestions = randomArray.map(i => quizData[i]);
+            startQuiz();
+        }
+
+        function createRandomArray(n, m) { 
+            if (n > m) throw new Error("n cannot be greater than m"); 
+            const array = Array.from({ length: m }, (_, i) => i); 
+            for (let i = array.length - 1; i > 0; i--) { 
+                const j = Math.floor(Math.random() * (i + 1)); 
+                [array[i], array[j]] = [array[j], array[i]]; 
+            } 
+            return array.slice(0, n); 
+        }
+        function startSequential() {
+            selectedQuestions = [...quizData];
+            startQuiz();
+        }
+
+        function startInfiniteRandom() {
+            selectedQuestions = [];
+            document.querySelector('.maincontainer').style.display = 'none';
+            document.querySelector('.container').style.display = 'block';
+            loadInfiniteRandomQuestion();
+        }
+
+        function loadInfiniteRandomQuestion() {
+            let randomIndex = Math.floor(Math.random() * quizData.length);
+            selectedQuestions = [quizData[randomIndex]];
+            currentQuestionIndex = 0;
+            loadQuestion();
+            updateStatus();
+        }
+
+       
+
+const quizData = [
+  {
+    "question_text": "How does a user make additional changes to the update set once the update set has been marked complete?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Create a new update set for the additional changes"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Modify the completed update set directly"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Revert the update set to \"In progress\" and add the changes"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Delete the completed update set and start over"
+      }
+    ],
+    "correct_options": [
+      "o1"
+    ]
+  },
+  {
+    "question_text": "An application called My App has a table, MyAppTable, with this Application Access configuration: Accessible from: All application scopes, Can read: Selected, Can delete: Not selected, Allow configuration: Selected. How does the MyAppTable table affect the ability to write a Business Rule that deletes all records from the table?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "An application developer working in another privately scoped application can write a Business Rule for the MyApp Table table which successfully deletes all records from the MyAppTable table."
+      },
+      {
+        "option_id": "o2",
+        "option_text": "An application developer working in the My App scope can write a Business Rule for the MyAppTable table which successfully deletes all records from the MyAppTable table."
+      },
+      {
+        "option_id": "o3",
+        "option_text": "No Business Rule can be written which successfully deletes all records from the MyApp Table table."
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Any Application developer can write a Business Rule which successfully deletes all records from the MyApp Table."
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "Who can view a module when its roles field is empty?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Users with no attached roles on the user record"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "User roles with access to the application menu"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Users with the snc_internal role"
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "When creating application tables, a user role is automatically added to the table record. Which other role does an application typically have?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Application Super User"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Application Admin"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Application Fulfiller"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Application Manager"
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "Deleting a field from a table caused the field to be removed from multiple tables. What type of field was deleted?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Base System field"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Inherited field"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Reference Field"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Custom field"
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "How does the weight field value affect sending multiple notifications for the same record and recipients?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Notifications with the highest weight value are sent"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Notifications with the highest weight value are always skipped"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Notifications with a weight value of zero are skipped"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Notifications with the lowest weight value are sent"
+      }
+    ],
+    "correct_options": [
+      "o1"
+    ]
+  },
+  {
+    "question_text": "Which items are valid UI Action types in ServiceNow? (Choose 3 answers)",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Form button"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Form choice"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Workflow action"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Record navigation button"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "List choice"
+      },
+      {
+        "option_id": "o6",
+        "option_text": "List banner button"
+      }
+    ],
+    "correct_options": [
+      "o1",
+      "o5",
+      "o6"
+    ]
+  },
+  {
+    "question_text": "Which table in ServiceNow stores the details of customizations included in an update set?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Application Registry [sys_app]"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Update Set [sys_update_set]"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "System Properties [sys_properties]"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Customer Update [sys_update_xml]"
+      }
+    ],
+    "correct_options": [
+      "o4"
+    ]
+  },
+  {
+    "question_text": "When creating new application files in a scoped application, cross scope access is turned on by default in which of the following?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Workflow"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Script Include"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Table"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "REST message"
+      }
+    ],
+    "correct_options": [
+      "o3"
+    ]
+  },
+  {
+    "question_text": "What is a function of an update set in ServiceNow Studio?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "To track and monitor system performance metrics"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "To group configuration changes for transfer between instances"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "To manage configurations directly in a production environment"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "To create new custom applications"
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "Which client-side scripts apply to Record Producers? (Choose 2 answers)",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Record Producer Policies"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "UI Scripts"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Catalog Client Scripts"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Fix Scripts"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "Catalog UI Policies"
+      }
+    ],
+    "correct_options": [
+      "o3",
+      "o5"
+    ]
+  },
+  {
+    "question_text": "What can trigger a Flow in the Workflow Studio Flow Designer? (Choose 3 answers)",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Creating or updating a record"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "SLA definition"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Elevating to security_admin role"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "An inbound API call"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "Logging in as a specific user"
+      },
+      {
+        "option_id": "o6",
+        "option_text": "Outbound Email"
+      }
+    ],
+    "correct_options": [
+      "o1",
+      "o2",
+      "o4"
+    ]
+  },
+  {
+    "question_text": "Which scenario will a Scheduled Script Execution (Scheduled Job) be implemented?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "The application queries the database daily to check unassigned records"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "The application validates form input fields before a record is submitted"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "The application displays a custom welcome message when a user logs in"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "The application executes a client-side script daily at the same time"
+      }
+    ],
+    "correct_options": [
+      "o1"
+    ]
+  },
+  {
+    "question_text": "Which methods are used to activate application restricted caller access? (Choose 2 answers)",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Request the HR Service Delivery or Security Incident Response applications"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Activate the Scoped Application Restricted Caller Access plugin"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Block all access requests to cross-scope resources"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Enable the Cross-Scope Access Override feature in the application settings"
+      }
+    ],
+    "correct_options": [
+      "o1",
+      "o2"
+    ]
+  },
+  {
+    "question_text": "What happens when an existing table is extended? (Choose 3 answers)",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "The new table inherits all the fields from the parent table"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Specific fields from the parent table can be selected to be inherited"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "All required behavior must be newly scripted and configured from the new table"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Dictionary entries for the new table also include records for fields from the parent table"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "Parent table Access Controls are also evaluated while determining access for the new table"
+      },
+      {
+        "option_id": "o6",
+        "option_text": "The new table inherits the functionality built into the parent table"
+      }
+    ],
+    "correct_options": [
+      "o1",
+      "o5",
+      "o6"
+    ]
+  },
+  {
+    "question_text": "What functionality is supported by Flow Designer?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Flows can be \"Run as\" security_admin"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "The role flow_operator can create and edit flows"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Call a subflow from a flow"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Flows can trigger off a record being deleted"
+      }
+    ],
+    "correct_options": [
+      "o3"
+    ]
+  },
+  {
+    "question_text": "What can a developer do with REST API Explorer? (Choose 2 answers)",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Find resources on the web for learning about REST"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Practice using REST to interact with public data providers"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Convert REST Message functions to REST methods"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Create sample code for sending REST requests to ServiceNow"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "Test API endpoints on ServiceNow"
+      }
+    ],
+    "correct_options": [
+      "o4",
+      "o5"
+    ]
+  },
+  {
+    "question_text": "Which file type does ServiceNow Studio support for customizing system behavior through database actions?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Client scripts (sys_script_client)"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Business rules (sys_script)"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Access control (sys_security_acl)"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "UI policies (sys_ui_policy)"
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "Where can an application be published once it is ready to share in ServiceNow? (Choose 3 answers)",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Publish to a local drive"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Publish to an application repository"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Publish to the ServiceNow Store"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Publish to an Update Set"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "Publish to a spreadsheet"
+      },
+      {
+        "option_id": "o6",
+        "option_text": "Publish to a local USB device"
+      }
+    ],
+    "correct_options": [
+      "o2",
+      "o3",
+      "o4"
+    ]
+  },
+  {
+    "question_text": "What is the baseline behavior of a table in a privately scoped application?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "All application scopes can read from the table"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Artifacts in the table's application are the ones that can read from the table"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "The table and its data are not accessible using web services"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Any Business Rule can read, write, update, and delete from the table"
+      }
+    ],
+    "correct_options": [
+      "o1"
+    ]
+  },
+  {
+    "question_text": "Which options are strategies for debugging client-side scripts? (Choose 2 answers)",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "gs.log()"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "g_form.addInfoMessage()"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "gs.addErrorMessage()"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "jslog()"
+      }
+    ],
+    "correct_options": [
+      "o2",
+      "o4"
+    ]
+  },
+  {
+    "question_text": "What is a g_scratchpad object used for?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Populate the properties for Display Business Rule"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Define constructors and destructors for table class"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Pass the data from server-side to client-side script on Mobile"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Pass the data from server-side to client-side script on Web"
+      }
+    ],
+    "correct_options": [
+      "o4"
+    ]
+  },
+  {
+    "question_text": "ExportItem table is extended from Item Table with the additional column of ItemCountry added. The Item table contains the columns ItemName and ItemQty. Which fields are available in the ExportItem Table?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Only ItemCountry"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "ItemCountry, Number"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "ItemName, ItemQty, and ItemCountry"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Only ItemName, ItemQty"
+      }
+    ],
+    "correct_options": [
+      "o3"
+    ]
+  },
+  {
+    "question_text": "What is displayed to delegated developers to package changes for deployment in ServiceNow Studio?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Tools tab"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Update Set Picker"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Export to XML"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Publish Button"
+      }
+    ],
+    "correct_options": [
+      "o4"
+    ]
+  },
+  {
+    "question_text": "What does the \"Read-only\" protection policy for Script Includes allow in a custom application?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Application developers can customize the Script Include"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Only administrators can delete the Script Include"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Application developers can view the script logic but not change it"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Only administrators can edit the Script Include"
+      }
+    ],
+    "correct_options": [
+      "o3"
+    ]
+  },
+  {
+    "question_text": "What happens if a record producer script aborts the record generation process in ServiceNow?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Record creation displays an error message to the user"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Record creation terminates without notifying the user"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Record is not generated in the Item Produced Record table"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Record creation is redirected to a confirmation page"
+      }
+    ],
+    "correct_options": [
+      "o3"
+    ]
+  },
+  {
+    "question_text": "In a privately-scoped application, which methods are used for logging messages in server-side scripts? (Choose 2 answers)",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "gs.logError()"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "gs.debug()"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "gs.message()"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "gs.log()"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "gs.error()"
+      }
+    ],
+    "correct_options": [
+      "o2",
+      "o5"
+    ]
+  },
+  {
+    "question_text": "Which permissions can Admins give Delegated Developers? (Choose 2 answers)",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Setup ACL for the application tables"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Define coalesce field during a table import"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Develop or deploy Global Applications"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Delete a scoped application"
+      }
+    ],
+    "correct_options": [
+      "o1",
+      "o4"
+    ]
+  },
+  {
+    "question_text": "Which are reasons an application could be developed on the ServiceNow platform? (Choose 3 answers)",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "It needs workflow to manage processes"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "It uses forms extensively to interact with data"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "It uses multimedia features"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "It requires low-level programming libraries"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "It requires reporting capabilities"
+      }
+    ],
+    "correct_options": [
+      "o1",
+      "o2",
+      "o5"
+    ]
+  },
+  {
+    "question_text": "What is the primary purpose of an application scope?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "To manage the data storage and backup for applications"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "To define the boundary that isolates an application's resources from others"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "To control the user interface design for an application"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "To allow one application to automatically update another's resources without restrictions"
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "Which objects are used as part of the client-side scripting API? (Choose 2 answers)",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "g_user"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "workflow.scratchpad"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "gs"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "current and previous"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "g_form"
+      }
+    ],
+    "correct_options": [
+      "o1",
+      "o5"
+    ]
+  },
+  {
+    "question_text": "What is a reason for building a custom application? (Choose 2 answers)",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "To create a custom integration for a 3rd party system"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "To avoid using application repository"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "To replace ServiceNow base tables"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "To fulfill a specific use case on internal processes"
+      }
+    ],
+    "correct_options": [
+      "o1",
+      "o4"
+    ]
+  },
+  {
+    "question_text": "When can the value \"Protected\" be leveraged in a Protected Policy for a Script Include?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "A user with the admin role enables the Policy option"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "A user with the protected edit role edits the Script Include"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "The application is downloaded from the ServiceNow App Store"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "The glide.app.apply_protection system property is set to \"True\""
+      }
+    ],
+    "correct_options": [
+      "o3"
+    ]
+  },
+  {
+    "question_text": "An application developer needs to ensure that no other private application scopes can create records on the application's data tables. How is Application Access configured to achieve this?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Create Access Controls to prevent all other application scopes from creating configuration records on an application's data tables rather than using Application Access"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Set the Accessible from field value to \"This application scope only\""
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Set the Accessible from field value to \"All application scopes\" and de-select the \"Can create\" option"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Set the Accessible from field value to \"This application scope only\" and de-select the \"Allow access to this table via web services\" option"
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "What Link type creates a module that opens a Record Producer UI instead of a Form UI?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Content Page"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "HTML (from Arguments:)"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Script (from Arguments:)"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "URL (from Arguments:)"
+      }
+    ],
+    "correct_options": [
+      "o4"
+    ]
+  },
+  {
+    "question_text": "For Application Access there is a configuration option called Allow access to this table via web services. Which one of the following statements is true when this option is selected?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "This option restricts the ability to delete records via web services but records can always be read"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Even when not selected, users with the correct permissions can use web services to access the table's records"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "This option restricts access only to SOAP web services but does not apply to REST"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "The user performing the query via web services must have the correct permissions to access the table's records"
+      }
+    ],
+    "correct_options": [
+      "o4"
+    ]
+  },
+  {
+    "question_text": "Which of the following statements must evaluate to true for a user to pass an Access Control? (Choose three.)",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "The user has one of the roles specified in the Required roles related list"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Scripts configured in the Access Control must evaluate to true"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Other matching Access Controls for the records evaluate to true"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Conditions configured in the Access Control must evaluate to true"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "The user must be granted access through a business rule"
+      }
+    ],
+    "correct_options": [
+      "o1",
+      "o2",
+      "o4"
+    ]
+  },
+  {
+    "question_text": "Which one of the following is a benefit of creating an Application Properties page for each application you develop?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Application Properties allow a developer to override the application properties inherited from ServiceNow"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "An Application Properties page is a good landing page for an application"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Application Properties allow a developer or admin to make changes to an application's behavior without modifying application artifacts"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Application users know to go to the Application Properties page to change the appearance of an application"
+      }
+    ],
+    "correct_options": [
+      "o3"
+    ]
+  },
+  {
+    "question_text": "Which objects can be used in Inbound Action scripts?",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "current"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "producer"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "previous"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "email"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "event"
+      }
+    ],
+    "correct_options": [
+      "o1",
+      "o4",
+      "o5"
+    ]
+  },
+  {
+    "question_text": "When debugging Email Notifications, what must you check on a user record? (Choose three.)",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Active must be true"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "The First name and Last name fields must have values"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "The value in the Notification field must be set to enabled"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "The user must not be locked out"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "The Email field must have a value"
+      }
+    ],
+    "correct_options": [
+      "o1",
+      "o4",
+      "o5"
+    ]
+  },
+  {
+    "question_text": "You are developing the MyApp application that has a table, Table A. When the MyApp application is installed on an instance, you want Table A's records to be installed as part of the application. Table A's records will be installed when:",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Table A is active and extends the Task table"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Table A's records are added to the application record using the Create Application Files context menu item"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Table A has an automatic number counter for new records"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Table A is not included in the System Clone > Exclude Tables list"
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "In what order are ServiceNow Access Controls evaluated?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "field, table"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "table, record"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "record, field"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "table, field"
+      }
+    ],
+    "correct_options": [
+      "o4"
+    ]
+  },
+  {
+    "question_text": "What is the maximum number of test cases that can be added to a suite in ATF?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "The limit depends on the ServiceNow instance version"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "There is no such limit. You can have one suite with many test cases."
+      },
+      {
+        "option_id": "o3",
+        "option_text": "The limit depends on the type of application - whether it is in global scope or custom scope"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "The limit depends on the type of application - whether it is in global scope or custom scope and ServiceNow instance version"
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "How do I make my accept solution widget conditional on page load in Service Portal?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Use ngShow"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Use ngApp"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Use ng-if"
+      }
+    ],
+    "correct_options": [
+      "o3"
+    ]
+  },
+  {
+    "question_text": "Identify the way(s) an application can respond to an Event:",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "UI Policy"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Script Action"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Scheduled Job"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Email Notification"
+      }
+    ],
+    "correct_options": [
+      "o2",
+      "o4"
+    ]
+  },
+  {
+    "question_text": "The getCurrentDomainID() method is part of which scoped class?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "ScopedDCManager"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "GlideRecord"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "ScopedDomain"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "ScopedGlideSession"
+      }
+    ],
+    "correct_options": [
+      "o4"
+    ]
+  },
+  {
+    "question_text": "The option in Table configuration that allows this table to be extended from?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Extensible"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Extends"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Can be Extended"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Extended By"
+      }
+    ],
+    "correct_options": [
+      "o1"
+    ]
+  },
+  {
+    "question_text": "What one of the following is the correct syntax for adding dynamic content to a notification's HTML message field?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "${current.short_description}"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "$current.short_description"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "$short_description"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "current.short_description"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "${short_description}"
+      }
+    ],
+    "correct_options": [
+      "o5"
+    ]
+  },
+  {
+    "question_text": "Which one of the following best describes what a flow is?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "A sequence of actions to automate processes on the platform"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "A script that defines the steps to automate processes on the platform"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "A sequence of activities to automate processes on the platform"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "A sequence of steps to automate processes on the platform"
+      }
+    ],
+    "correct_options": [
+      "o1"
+    ]
+  },
+  {
+    "question_text": "What is the main purpose of Integration Hub in ServiceNow?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Enables execution of third-party APIs as part of a flow when a specific event occurs in ServiceNow"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Activity in workflow designer to integrate 3rd party applications"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Custom application from ServiceNow store used for importing data into ServiceNow"
+      }
+    ],
+    "correct_options": [
+      "o1"
+    ]
+  },
+  {
+    "question_text": "What is the name of the guided application creator plugin?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "com.glide.guided-app-creator"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "glide.sn-guided-app-creator"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "com.glide.sn-guided-app-creator"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "com.glide.sn-guided-creator-app"
+      }
+    ],
+    "correct_options": [
+      "o3"
+    ]
+  },
+  {
+    "question_text": "Which of the following can be used to place a report on a Homepage?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Catalog"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Gauge"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Gadget"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Tag"
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "What does the code search feature do in the studio? (Choose 3 answers)",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Search from a list of applications"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Searching in all applications"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Searching in your application"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Searching in a business rule"
+      }
+    ],
+    "correct_options": [
+      "o2",
+      "o3",
+      "o4"
+    ]
+  },
+  {
+    "question_text": "Which of the following objects does a before business rule have access to?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "current"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "previous"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "GlideRecord"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "All the above"
+      }
+    ],
+    "correct_options": [
+      "o4"
+    ]
+  },
+  {
+    "question_text": "Which of the following is NOT a type of annotation?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Info Box Red"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Section Separator"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Text"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Line Separator"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "Info Box Blue"
+      },
+      {
+        "option_id": "o6",
+        "option_text": "Info Box Yellow"
+      },
+      {
+        "option_id": "o7",
+        "option_text": "Section Details"
+      }
+    ],
+    "correct_options": [
+      "o6"
+    ]
+  },
+  {
+    "question_text": "Which of the following statements is true for managing applications purchased from the Store?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Applications that belong to other organizations can be customized."
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Customizations cannot revert back to the base system application."
+      },
+      {
+        "option_id": "o3",
+        "option_text": "There are separate entitlements for application-customizations."
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Applications that belong to other organizations can be changed."
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "Which of the following is NOT a type of authentication used by REST APIs?",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Mutual authentication using protocol profiles"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "OAuth 2.0"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "CIM"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "JDBC"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "Basic Auth"
+      }
+    ],
+    "correct_options": [
+      "o3",
+      "o4"
+    ]
+  },
+  {
+    "question_text": "While debugging security rules, what does the blue color code indicate?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Indicates the ACL is already in the cache and does not need to be re-evaluated"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Failed"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Access denied"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Access granted"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "Passed"
+      }
+    ],
+    "correct_options": [
+      "o1"
+    ]
+  },
+  {
+    "question_text": "What is true about homepages on mobile?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Same as desktop homepages in every way"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Same as desktop homepages with the delete option"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Same as desktop homepages without the delete option"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "There are no homepages on mobile"
+      }
+    ],
+    "correct_options": [
+      "o4"
+    ]
+  },
+  {
+    "question_text": "Which of the following modules enables security rule debugging?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "System Security > Session Debug > Debug Security Rules"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "System Diagnostics > Debugging > Debug Security Rules"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Access Control > Debugging > Debug Security Rule"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "System Security > Debugging > Debug Security Rules"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "System Diagnostics > Session Debug > Debug Security Rules"
+      }
+    ],
+    "correct_options": [
+      "o4"
+    ]
+  },
+  {
+    "question_text": "Which of the below is not a valid state for a scheduled job in ServiceNow instance?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Ready"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Waiting for approval"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Running"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Queued"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "Error"
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "An application has a table named MyTable with the following three fields: field1, field2, field3. Table.none is set for READ for the Admin and Itil roles. Table.field3 is set for the READ by the Admin role only. What will the Itil role be able to read?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "field1, field2"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "field1, field3"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "field1, field2, field3"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "field2, field3"
+      }
+    ],
+    "correct_options": [
+      "o1"
+    ]
+  },
+  {
+    "question_text": "What is the name of the intuitive development interface for building applications?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "App Engine Studio"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Guided Application Creator"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "ServiceNow Studio"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "ServiceNow Creator"
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "When debugging a script a developer can log breakpoints or conditional log points to log messages to the console at specific lines, and remove log points when they are done debugging them. Which system property must be set to true to enable log points?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "glide.debugger.log.ui"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "glide.debug.log_point"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "com.glide.index_suggestion.debug"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "glide.ui.js_can_debug"
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "Which Script Debugger feature helps filter debugging searches to quickly narrow down script problems?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Session Tracer"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Script Tracer"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Script Search"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Script Filter"
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "Which API provides methods to translate text into multiple languages in real life?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Dynamic Result Answer"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Genius Result Answer"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Dynamic Translation"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Genius Translation"
+      }
+    ],
+    "correct_options": [
+      "o3"
+    ]
+  },
+  {
+    "question_text": "What are the core activities of a Workflow?",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Subflows"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Notifications"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Utilities"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Timers"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "Test"
+      },
+      {
+        "option_id": "o6",
+        "option_text": "Service Catalog"
+      },
+      {
+        "option_id": "o7",
+        "option_text": "Approvals"
+      },
+      {
+        "option_id": "o8",
+        "option_text": "Conditions"
+      }
+    ],
+    "correct_options": [
+      "o1",
+      "o2",
+      "o3",
+      "o4",
+      "o6",
+      "o7",
+      "o8"
+    ]
+  },
+  {
+    "question_text": "When managing global application files, you can NOT:",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Move an application file between global applications"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Add files from global scope to a global application"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Remove files from a global application"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Move application files into or out of scoped application"
+      }
+    ],
+    "correct_options": [
+      "o4"
+    ]
+  },
+  {
+    "question_text": "Which of the following are NOT methods from the GlideRecord API?",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "addOrQuery()"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "addQuery()"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "addEncodedQuery()"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "query()"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "addAndQuery()"
+      }
+    ],
+    "correct_options": [
+      "o1",
+      "o5"
+    ]
+  },
+  {
+    "question_text": "Which method is used to retrieve system property?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "gs.getAppProperty()"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "g_form.getProperty()"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "g_form.getAppProperty()"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "gs.getProperty()"
+      }
+    ],
+    "correct_options": [
+      "o4"
+    ]
+  },
+  {
+    "question_text": "Which method is used in emulating mobile for testing?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "$tablet.do"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "$t.do"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "$m.do"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "$mobile.do"
+      }
+    ],
+    "correct_options": [
+      "o3"
+    ]
+  },
+  {
+    "question_text": "Which of the following actions is not supported by Studio?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Format code indentation with JS Beautify"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Enable context menu options to modify data"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Integrate with source control"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Download only the required session logs"
+      }
+    ],
+    "correct_options": [
+      "o4"
+    ]
+  },
+  {
+    "question_text": "When ServiceNow receives an inbound email it attempts to match the sender to a user record. Which one of the following is NOT true?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Inbound Action scripts can reference the user using methods such as gs.getUserName()"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "If a match is found, the user is impersonated for the execution of the Inbound Actions"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "If no match is found the email is sent to the inbox Junk folder"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "If automatic user creation is disabled, the Guest user is Impersonated"
+      }
+    ],
+    "correct_options": [
+      "o3"
+    ]
+  },
+  {
+    "question_text": "Which of the following is NOT a report type in ServiceNow reports?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Line"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Chart"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "List"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Trend"
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "Which protects applications by identifying and restricting access to application files and data?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Roles"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "ACLs"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Application Scope"
+      }
+    ],
+    "correct_options": [
+      "o3"
+    ]
+  },
+  {
+    "question_text": "Which of the following are steps in the generalized process for working with events?",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Write a Business Rule"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Generate the event"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Add an event to the Event Registry"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Respond to the event"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "Create a Scheduled Script Execution"
+      }
+    ],
+    "correct_options": [
+      "o2",
+      "o3",
+      "o4"
+    ]
+  },
+  {
+    "question_text": "What is the role of a formatter in Form Builder?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "To encrypt the form data before submission."
+      },
+      {
+        "option_id": "o2",
+        "option_text": "To display information that is not a field in the selected table record."
+      },
+      {
+        "option_id": "o3",
+        "option_text": "To generate reports from the form data."
+      },
+      {
+        "option_id": "o4",
+        "option_text": "To initialize the form data load sequence."
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "What is the implication of ECMAScript 2021 being available in the global scope for developers?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Developers need to set a global variable to activate ECMAScript 2021 features."
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Developers need to rewrite all existing scripts to conform to ECMAScript 2021."
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Existing scripts will not run unless they are updated to use ECMAScript 2021 features."
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Developers can utilize ECMAScript 2021 features without being limited to just scoped applications."
+      }
+    ],
+    "correct_options": [
+      "o4"
+    ]
+  },
+  {
+    "question_text": "What is the default action of the ACL engine if it encounters an empty or invalid ACL?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "A default ACL is applied"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "The system denies access"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "The system grants temporary access"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "An access request is sent to the administrator"
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "What happens if the system detects a user creating an ACL without specifying a role or security attribute?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "It automatically assigns a default role."
+      },
+      {
+        "option_id": "o2",
+        "option_text": "It logs an error but allows the ACL creation."
+      },
+      {
+        "option_id": "o3",
+        "option_text": "It denies the creation of the ACL."
+      },
+      {
+        "option_id": "o4",
+        "option_text": "It prompts the user to select a role or an existing security attribute"
+      }
+    ],
+    "correct_options": [
+      "o4"
+    ]
+  },
+  {
+    "question_text": "Which condition would cause an ACL to be considered invalid?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "ACLs with user IDs that are not in the user table."
+      },
+      {
+        "option_id": "o2",
+        "option_text": "ACLs with roles that exist but are not active."
+      },
+      {
+        "option_id": "o3",
+        "option_text": "ACLs with a security attribute that does not exist."
+      },
+      {
+        "option_id": "o4",
+        "option_text": "ACLs referencing deprecated API calls."
+      }
+    ],
+    "correct_options": [
+      "o3"
+    ]
+  },
+  {
+    "question_text": "Why is it important that Deny-Unless ACLs are evaluated before Allow-If ACLs?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "To ensure faster processing time."
+      },
+      {
+        "option_id": "o2",
+        "option_text": "To restrict access by default and ensure security."
+      },
+      {
+        "option_id": "o3",
+        "option_text": "To reduce the number of valid user sessions."
+      },
+      {
+        "option_id": "o4",
+        "option_text": "To prioritize user-specific roles."
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "What happens to the List view when a new field is added to an existing table?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "The new field is added at the end of the List"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "A new List View is created with the new field"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "The new field is added at the start of the List"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "The new field is not added to the List view"
+      }
+    ],
+    "correct_options": [
+      "o4"
+    ]
+  },
+  {
+    "question_text": "What is a limitation when using record producers in ServiceNow?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Record producers cannot redirect users after record creation"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Record producers cannot be used for tables in the same scope"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Record producers should not be used to create requested item records"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Record producers must always call the update method on the current record"
+      }
+    ],
+    "correct_options": [
+      "o3"
+    ]
+  },
+  {
+    "question_text": "Which one of the following is true about client-side scripted security?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Client-side scripts have access to both the GlideSystem (gs) and GlideUser (g_user) methods"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Client-side scripts have access to the GlideUser (g_user) methods"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Client-side scripts have no access to user methods"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Client-side scripts have access to the GlideSystem (gs) user methods"
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "How can Administrators expand the list of supported file types for code search in ServiceNow Studio?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "By modifying the default code search table"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "By configuring metadata synchronization settings"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "By creating a new code search group"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "By adding new file types to a custom search group"
+      }
+    ],
+    "correct_options": [
+      "o3"
+    ]
+  },
+  {
+    "question_text": "What is a scoped application that contains Flow Designer actions tailored for a specific application or record type?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Bundle"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Flow"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Spoke"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Action"
+      }
+    ],
+    "correct_options": [
+      "o3"
+    ]
+  },
+  {
+    "question_text": "Why are application files important? (Choose two.)",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "They store user credentials for the application."
+      },
+      {
+        "option_id": "o2",
+        "option_text": "They define the app logic and behavior."
+      },
+      {
+        "option_id": "o3",
+        "option_text": "They restrict access to the application."
+      },
+      {
+        "option_id": "o4",
+        "option_text": "They monitor app performance metrics."
+      }
+    ],
+    "correct_options": [
+      "o2",
+      "o3"
+    ]
+  },
+  {
+    "question_text": "What does Application Scoping provide? (Choose two.)",
+    "question_type": "multiple",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "A method to track users involved in developing the application."
+      },
+      {
+        "option_id": "o2",
+        "option_text": "A namespace (prefix and scope name) to prevent cross-application name collisions."
+      },
+      {
+        "option_id": "o3",
+        "option_text": "A means to control which roles can view the application and its related modules."
+      },
+      {
+        "option_id": "o4",
+        "option_text": "A means to control how scripts from other scopes can alter tables in a scoped application."
+      }
+    ],
+    "correct_options": [
+      "o2",
+      "o4"
+    ]
+  },
+  {
+    "question_text": "Which feature can be used to add instructions to a form?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "A Context Menu UI Action for instructions"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Annotations for form instructions"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Related links to documentation pages"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "A populated read-only information field"
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "What is the default module name when a new application table is created?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "'X_' prefixed to the application name"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Plural form of the application name"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Same name as the application name"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "'U_' prefixed to the application name"
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  },
+  {
+    "question_text": "What does the \"enforcing\" option in Runtime access tracking settings do?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Logs access requests to cross-scope resources and requires an administrator to authorize each request."
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Blocks all access requests to cross scope resources."
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Authorizes all access requests to cross scope resources without logging there."
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Logs and authorizes all access requests to cross-scope resources automatically."
+      }
+    ],
+    "correct_options": [
+      "o1"
+    ]
+  },
+  {
+    "question_text": "Which Client-side scoped API class can be used as a replacement for GlideRecord?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "GlideElement"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "GlideDialogWindow"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "GlideAjax"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "GlideForm"
+      }
+    ],
+    "correct_options": [
+      "o3"
+    ]
+  },
+  {
+    "question_text": "When configuring a REST Message, what syntax indicates passing a variable during a function call?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "${variable_name}"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "< variable_name >"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "current.variable_name"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "< variable_name >.do?WSDL"
+      }
+    ],
+    "correct_options": [
+      "o1"
+    ]
+  },
+  {
+    "question_text": "What is the Endpoint when configuring a REST Message?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "The URI of the WebServer"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "The command to the REST script to stop execution"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "The URI of the data to be accessed, queried, or modified"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "The provider response indicates there is no data to send back"
+      }
+    ],
+    "correct_options": [
+      "o3"
+    ]
+  },
+  {
+    "question_text": "Your customer is a data center. They have a construction department that builds out spaces for new customers. The customer wants the catalog to contain two items: 1. Construction request 2. Getting Started with Construction Requests. The Getting Started Item should contain a link to a Knowledge Article. What type of item would you use to satisfy the requirement for the Getting Started Item?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Knowledge Item"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Record Producer"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Content Item"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Order Guide"
+      },
+      {
+        "option_id": "o5",
+        "option_text": "Catalog Item"
+      }
+    ],
+    "correct_options": [
+      "o3"
+    ]
+  },
+  {
+    "question_text": "You are developing a globally scaled frontend for a legacy streaming backend data API. This API expects events in strict chronological order with no repeat data for proper processing. Which products should you deploy to ensure guaranteed-once FIFO (first-in, first-out) delivery of data?",
+    "question_type": "single",
+    "options": [
+      {
+        "option_id": "o1",
+        "option_text": "Cloud Pub/Sub alone"
+      },
+      {
+        "option_id": "o2",
+        "option_text": "Cloud Pub/Sub to Cloud Dataflow"
+      },
+      {
+        "option_id": "o3",
+        "option_text": "Cloud Pub/Sub to Stackdriver"
+      },
+      {
+        "option_id": "o4",
+        "option_text": "Cloud Pub/Sub to Cloud SQL"
+      }
+    ],
+    "correct_options": [
+      "o2"
+    ]
+  }
+];
+
+        
+let currentQuestionIndex = 0;
+let score = 0;
+let selectedQuestions = [];
+let answeredQuestions = new Set();
+let canSpeak = true;
+let currentUtterance = null;
+
+function speak(text) {
+    if ('speechSynthesis' in window) {
+        if (currentUtterance !== null) {
+            window.speechSynthesis.cancel();
+        }
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.pitch = 1;
+        utterance.rate = 1;
+        utterance.volume = 1;
+        currentUtterance = utterance;
+        window.speechSynthesis.speak(utterance);
+    } else if(canSpeak) {
+        canSpeak = false;
+        alert('Text-to-speech not supported for you!');
+    }
+}
+
+function startQuiz() {
+    document.querySelector('.maincontainer').style.display = 'none';
+    document.querySelector('.container').style.display = 'block';
+    loadQuestion();
+    updateStatus();
+}
+
+function loadQuestion() {
+    const quizContainer = document.getElementById('quiz-container');
+    quizContainer.innerHTML = '';
+
+    const questionData = selectedQuestions[currentQuestionIndex];
+    const questionElement = document.createElement('div');
+    questionElement.classList.add('question');
+    questionElement.innerText = questionData.question_text;
+
+    speak(questionData.question_text);
+
+    const optionsElement = document.createElement('ul');
+    optionsElement.classList.add('options');
+
+    let options = questionData.options;
+    if (document.getElementById('jumbleOptions').checked) {
+        options = shuffleArray([...options]);
+    }
+
+    options.forEach(option => {
+        const optionElement = document.createElement('li');
+        const inputElement = document.createElement('input');
+        inputElement.type = questionData.question_type === 'single' ? 'radio' : 'checkbox';
+        inputElement.name = 'option';
+        inputElement.id = option.option_id;
+        inputElement.addEventListener('change', () => {
+            document.getElementById('nextBtn').disabled = false;
+        });
+        const labelElement = document.createElement('label');
+        labelElement.htmlFor = option.option_id;
+        labelElement.innerText = option.option_text;
+        optionElement.appendChild(inputElement);
+        optionElement.appendChild(labelElement);
+        optionsElement.appendChild(optionElement);
+    });
+
+    quizContainer.appendChild(questionElement);
+    quizContainer.appendChild(optionsElement);
+
+    document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+    document.getElementById('nextBtn').innerText = currentQuestionIndex === selectedQuestions.length - 1 ? 'Submit' : 'Next';
+    document.getElementById('nextBtn').disabled = true;
+
+    // Reset styles from previous question
+    const allOptions = optionsElement.querySelectorAll('input');
+    allOptions.forEach(option => {
+        option.parentElement.classList.remove('correct', 'wrong');
+        option.checked = false;
+    });
+}
+
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function prevQuestion() {
+    if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        loadQuestion();
+    }
+}
+
+function checkAnswer() {
+    const questionData = selectedQuestions[currentQuestionIndex];
+    const optionsElement = document.querySelector('.options');
+    const selectedOptions = optionsElement.querySelectorAll('input:checked');
+
+    let correctCount = 0;
+    selectedOptions.forEach(option => {
+        if (questionData.correct_options.includes(option.id)) {
+            option.parentElement.classList.add('correct');
+            correctCount++;
+        } else {
+            option.parentElement.classList.add('wrong');
+        }
+    });
+
+    if (correctCount > 0 && correctCount === questionData.correct_options.length && !answeredQuestions.has(currentQuestionIndex)) {
+        score++;
+        answeredQuestions.add(currentQuestionIndex);
+    }
+
+    document.getElementById('score').innerText = score;
+
+    if (currentQuestionIndex >= selectedQuestions.length - 1) {
+        setTimeout(showResult, 500);
+    } else {
+        setTimeout(() => {
+            currentQuestionIndex++;
+            loadQuestion();
+            updateStatus();
+        }, 500);
+    }
+}
+
+function updateStatus() {
+    const currentQuestionElement = document.getElementById('currentQuestion');
+    const totalQuestionsElement = document.getElementById('totalQuestions');
+    currentQuestionElement.innerText = currentQuestionIndex + 1;
+    totalQuestionsElement.innerText = selectedQuestions.length;
+}
+
+function showResult() {
+    document.querySelector('.container').style.display = 'none';
+    const resultContainer = document.querySelector('.result');
+    resultContainer.style.display = 'block';
+    resultContainer.querySelector('.score').innerText = score;
+}
+
+function backToMenu() {
+    document.querySelector('.result').style.display = 'none';
+    document.querySelector('.maincontainer').style.display = 'block';
+    score = 0;
+    currentQuestionIndex = 0;
+    selectedQuestions = [];
+    answeredQuestions.clear();
+}
+
+function studyMCQs() {
+    const studyContainer = document.createElement('div');
+    studyContainer.classList.add('container');
+    studyContainer.style.display = 'block';
+    document.body.appendChild(studyContainer);
+
+    quizData.forEach((question, qIndex) => {
+        const questionElement = document.createElement('div');
+        questionElement.classList.add('question');
+        questionElement.innerHTML = `<strong>${qIndex + 1}. ${question.question_text}</strong>`;
+
+        const optionsElement = document.createElement('ul');
+        optionsElement.classList.add('options');
+
+        question.options.forEach((option, oIndex) => {
+            const optionElement = document.createElement('li');
+            const labelElement = document.createElement('label');
+            labelElement.innerText = String.fromCharCode(65 + oIndex) + '. ' + option.option_text;
+            labelElement.style.fontWeight = question.correct_options.includes(option.option_id) ? 'bold' : 'normal';
+            labelElement.style.color = question.correct_options.includes(option.option_id) ? '#50C878' : 'inherit'; // Lighten green
+            optionElement.appendChild(labelElement);
+            optionsElement.appendChild(optionElement);
+        });
+
+        questionElement.appendChild(optionsElement);
+        studyContainer.appendChild(questionElement);
+    });
+
+    const backButton = document.createElement('button');
+    backButton.innerText = 'Back to Main Menu';
+    backButton.onclick = () => {
+        studyContainer.remove();
+        document.querySelector('.maincontainer').style.display = 'block';
+    };
+    studyContainer.appendChild(backButton);
+
+    document.querySelector('.maincontainer').style.display = 'none';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadQuestion();
+    updateStatus();
+});
+
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Enter') {
+      document.getElementById('nextBtn').click();
+    } else if (event.key === 'Backspace') {
+        document.getElementById('prevBtn').click();
+    }
+});
+    </script>
+</body>
+</html>
